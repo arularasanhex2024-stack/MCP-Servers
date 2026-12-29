@@ -1,0 +1,17 @@
+{
+ "cpes": [],
+ "hostnames": [
+  "forecasts-premium-subscription.emarketer.com",
+  "dns.google"
+ ],
+ "ip": "8.8.8.8",
+ "ports": [
+  53,
+  443
+ ],
+ "tags": [
+  "http3",
+  "pqc"
+ ],
+ "vulns": []
+}

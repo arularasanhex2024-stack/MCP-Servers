@@ -1,628 +1,162 @@
-<p align="center">
-  <br>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/badchars/cve-mcp/main/.github/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/badchars/cve-mcp/main/.github/banner-light.svg">
-    <img alt="cve-mcp" src="https://raw.githubusercontent.com/badchars/cve-mcp/main/.github/banner-dark.svg" width="700">
-  </picture>
-</p>
+# cve-mcp
 
-<h3 align="center">CVE & vulnerability intelligence for AI agents.</h3>
+A **read-only** [MCP](https://modelcontextprotocol.io) server that gives an LLM client CVE and vulnerability data. It was built for validating firmware on industrial and building-automation devices, where an accurate answer and a clear "not found" matter more than speed.
 
-<p align="center">
-  NVD, EPSS, CISA KEV, GitHub Advisory, OSV, Shodan, VulnCheck, Vulners, Nuclei, Metasploit, CIRCL, AttackerKB, and MITRE ATT&amp;CK &mdash; unified into a single MCP server.<br>
-  Your AI agent gets <b>vulnerability intelligence on demand</b>, not a 200-page report.
-</p>
+- Python 3.11+, the official MCP Python SDK (`FastMCP`) over **stdio**, `httpx`, a SQLite response cache, `pytest`.
+- **41 tools**: NVD, CPE, EPSS, CISA KEV, OSV, GitHub advisories, Shodan, CWE, ATT&CK hints, CVSS and more.
+- Nothing is written except the local cache file.
 
-<br>
+This is a Python rewrite of a TypeScript server that started as a fork of [badchars/cve-mcp](https://github.com/badchars/cve-mcp) (MIT). The tool names are kept; `CHANGELOG.md` lists what changed.
 
-<p align="center">
-  <a href="#the-problem">The Problem</a> &bull;
-  <a href="#how-its-different">How It's Different</a> &bull;
-  <a href="#quick-start">Quick Start</a> &bull;
-  <a href="#what-the-ai-can-do">What The AI Can Do</a> &bull;
-  <a href="#tools-reference-41-tools">Tools</a> &bull;
-  <a href="#data-sources">Data Sources</a> &bull;
-  <a href="#architecture">Architecture</a> &bull;
-  <a href="CONTRIBUTING.md">Contributing</a> &bull;
-  <a href="CHANGELOG.md">Changelog</a>
-</p>
+## What a response looks like
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/cve-mcp"><img src="https://img.shields.io/npm/v/cve-mcp.svg" alt="npm"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License"></a>
-  <img src="https://img.shields.io/badge/runtime-Bun-f472b6" alt="Bun">
-  <img src="https://img.shields.io/badge/protocol-MCP-8b5cf6" alt="MCP">
-  <img src="https://img.shields.io/badge/tools-41-f97316" alt="41 Tools">
-  <img src="https://img.shields.io/badge/sources-11-ef4444" alt="11 Sources">
-</p>
+Every tool returns one compact JSON text block. Three outcomes, never mixed up:
 
----
+| Outcome | Shape | Meaning |
+|---|---|---|
+| Found | `ok: true, found: true, data: {...}` | The answer. |
+| Not found | `ok: true, found: false, reason: "..."` | The lookup **worked** and nothing matched. Zero results is **not** proof a product is safe; the `reason` says so. |
+| Failed | `ok: false, error: {source, kind, http_status, message}` | The lookup **failed** (HTTP error, timeout, bad input, missing key). Never read this as "no CVEs". |
 
-## The Problem
+Every response also carries `source`, `retrieved_at` (UTC) and `from_cache`. Check tools (`kev_check`, `nuclei_check`, `msf_check`) answer yes/no with `found: true`: "not in KEV" is a real answer.
 
-Vulnerability intelligence is scattered across multiple databases. NVD has CVE details. EPSS tells you exploitation probability. CISA KEV tracks actively exploited vulns. GitHub Advisory covers open source packages. OSV maps vulnerabilities to specific package versions. Shodan tracks internet exposure. Nuclei and Metasploit tell you if there's a working exploit. No single tool aggregates them, and none work with AI agents.
+`cve_enrich` reports each source separately; a source that fails is listed in `failed_sources` and does not fail the call.
 
-```
-Traditional workflow:
-  search NVD for CVE details          →  navigate a clunky web UI
-  check EPSS for exploitation risk    →  separate API, separate format
-  look up CISA KEV status             →  download a JSON feed manually
-  search GitHub advisories            →  yet another interface
-  query OSV for package impact        →  different API, different schema
-  check Shodan for exposure           →  separate subscription
-  look for Nuclei/MSF exploits        →  manual GitHub search
-  map to ATT&CK techniques            →  separate MITRE lookup
-  correlate everything                →  copy-paste into a spreadsheet
-  ──────────────────────────────────
-  Total: 30+ minutes per CVE, longer for bulk triage
+## Install
+
+```powershell
+cd mcpserver
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
 ```
 
-**cve-mcp** gives your AI agent 41 tools via the [Model Context Protocol](https://modelcontextprotocol.io). The agent queries 11 sources in parallel, correlates data, detects weaponization signals, calculates risk scores, and tells you exactly what matters.
+On Linux or macOS: `python3 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev]"`.
 
-```
-With cve-mcp:
-  You: "Prioritize these 10 CVEs by actual exploitation risk"
+Start it by hand (it then waits for an MCP client on stdin/stdout):
 
-  Agent: → fetches CVSS scores from NVD
-         → gets EPSS exploitation probability for each
-         → checks CISA KEV for actively exploited
-         → cross-references GitHub advisories for patches
-         → "3 are critical: CVE-2024-3400 (EPSS 97%, in KEV),
-            CVE-2023-44487 (HTTP/2 rapid reset, EPSS 96%),
-            CVE-2021-44228 (Log4Shell, EPSS 97%, in KEV).
-            Here are patches and affected versions..."
+```powershell
+python -m cve_mcp.server
 ```
 
----
+## Environment variables
 
-## How It's Different
+Nothing is hardcoded. All are optional.
 
-Existing tools give you raw data. cve-mcp gives your AI agent the ability to reason about vulnerabilities.
+| Variable | Default | Purpose |
+|---|---|---|
+| `NVD_API_KEY` | none | **Strongly recommended.** NVD allows 5 requests per 30 s without a key and 50 with one. The server paces itself to those limits, so without a key every NVD call can wait up to 6 s. Free key: <https://nvd.nist.gov/developers/request-an-api-key> |
+| `GITHUB_TOKEN` | none | Raises GitHub's rate limit for `ghsa_*` and `exploit_search` (60 requests/hour without it). |
+| `CVE_MCP_CACHE_PATH` | `./cache/cve_mcp.db` | SQLite cache file. Use an **absolute path** when a client starts the server, because its working directory is not predictable. |
+| `CVE_MCP_CACHE_TTL_HOURS` | `24` | How long successful responses are cached. `0` turns caching off. |
+| `VULNCHECK_API_KEY`, `VULNERS_API_KEY`, `ATTACKERKB_API_KEY` | none | Only for the six keyed tools. Without a key those tools return a `not_configured` error. |
 
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Traditional Tools</th>
-<th>cve-mcp</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><b>Interface</b></td>
-<td>Web UI / CLI / raw API calls</td>
-<td>MCP &mdash; AI agent calls tools conversationally</td>
-</tr>
-<tr>
-<td><b>Data sources</b></td>
-<td>One database at a time</td>
-<td>11 sources in parallel: NVD, EPSS, KEV, GHSA, OSV, Shodan, VulnCheck, Vulners, Nuclei, Metasploit, CIRCL</td>
-</tr>
-<tr>
-<td><b>Risk scoring</b></td>
-<td>CVSS only (severity, not exploitability)</td>
-<td>CVSS &times; EPSS &times; KEV &times; Exploit multiplier (Nuclei/MSF) = actual risk</td>
-</tr>
-<tr>
-<td><b>Correlation</b></td>
-<td>Manual copy-paste</td>
-<td>Agent enriches: "CVSS 9.8, EPSS 97%, KEV, Nuclei template exists, MSF module available, maps to T1190"</td>
-</tr>
-<tr>
-<td><b>Bulk triage</b></td>
-<td>One CVE at a time</td>
-<td>Agent prioritizes 50 CVEs in a single conversation</td>
-</tr>
-<tr>
-<td><b>Package impact</b></td>
-<td>Separate OSV/GHSA lookup</td>
-<td>Agent finds affected packages + versions automatically</td>
-</tr>
-<tr>
-<td><b>Dependencies</b></td>
-<td>Heavy CLI tools, Python environments</td>
-<td>2 runtime dependencies, runs with npx</td>
-</tr>
-</tbody>
-</table>
+Keys are sent in HTTP headers only, never in a URL, and are never logged.
 
----
+## Run the tests
 
-## Quick Start
-
-### Option 1: npx (no install)
-
-```bash
-npx cve-mcp
+```powershell
+pytest
 ```
 
-### Option 2: Clone
+All HTTP is mocked with `httpx.MockTransport`, using real responses saved under `tests/fixtures/` (long lists truncated). One optional live test runs only when `NVD_API_KEY` is set:
 
-```bash
-git clone https://github.com/badchars/cve-mcp.git
-cd cve-mcp
-bun install
+```powershell
+$env:NVD_API_KEY = "your-key"; pytest tests/test_live.py
 ```
 
-### Environment variables (all optional)
+## Add it to Claude Desktop or Claude Code
 
-```bash
-# Increases NVD rate limit from 5 to 50 requests per 30 seconds
-export NVD_API_KEY=your-nvd-api-key
+Use the Python from the virtual environment you installed into, and absolute paths.
 
-# Enables GitHub Advisory search (60 → 5000 requests/hour)
-export GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-
-# VulnCheck extended KEV, CPE, PURL search
-export VULNCHECK_API_KEY=your-vulncheck-key
-
-# Vulners vulnerability search across 200+ sources
-export VULNERS_API_KEY=your-vulners-key
-
-# AttackerKB community assessments
-export ATTACKERKB_API_KEY=your-attackerkb-key
-```
-
-All are optional. The server works without them — some tools just have lower rate limits or reduced data.
-
-### Connect to your AI agent
-
-<details open>
-<summary><b>Claude Code</b></summary>
-
-```bash
-# With npx
-claude mcp add cve-mcp -- npx cve-mcp
-
-# With local clone
-claude mcp add cve-mcp -- bun run /path/to/cve-mcp/src/index.ts
-```
-
-</details>
-
-<details>
-<summary><b>Claude Desktop</b></summary>
-
-Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
+**Claude Desktop** (`claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "cve-mcp": {
-      "command": "npx",
-      "args": ["cve-mcp"],
+    "cve": {
+      "command": "C:\\path\\to\\MCP-Servers\\mcpserver\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "cve_mcp.server"],
       "env": {
-        "NVD_API_KEY": "optional-key",
-        "GITHUB_TOKEN": "optional-token",
-        "VULNCHECK_API_KEY": "optional-key",
-        "VULNERS_API_KEY": "optional-key",
-        "ATTACKERKB_API_KEY": "optional-key"
+        "NVD_API_KEY": "your-nvd-key",
+        "CVE_MCP_CACHE_PATH": "C:\\Users\\you\\.cve-mcp\\cache.db"
       }
     }
   }
 }
 ```
 
-</details>
+**Claude Code**:
 
-<details>
-<summary><b>Cursor / Windsurf / other MCP clients</b></summary>
-
-Same JSON config format. Point the command to `npx cve-mcp` or your installation path.
-
-</details>
-
-### Start querying
-
-```
-You: "What do you know about CVE-2024-3400?"
+```powershell
+claude mcp add cve -e NVD_API_KEY=your-nvd-key -e CVE_MCP_CACHE_PATH=C:\Users\you\.cve-mcp\cache.db -- C:\path\to\MCP-Servers\mcpserver\.venv\Scripts\python.exe -m cve_mcp.server
 ```
 
-That's it. The agent handles the rest.
+## The 41 tools
 
----
+| Area | Tools |
+|---|---|
+| NVD | `nvd_get`, `nvd_search`, `nvd_recent`, `cpe_search`, `cpe_match`, `cve_by_product` |
+| EPSS | `epss_score`, `epss_top` |
+| CISA KEV | `kev_check`, `kev_search`, `kev_recent` |
+| OSV | `osv_query`, `osv_get`, `osv_batch` |
+| GitHub | `ghsa_search`, `ghsa_get`, `exploit_search` |
+| Combined | `cve_enrich`, `cve_prioritize`, `cve_report`, `cve_compare`, `cve_trending`, `cve_list_sources` |
+| CWE, ATT&CK, CVSS | `cwe_lookup`, `cwe_get`, `cwe_hierarchy`, `cwe_top25`, `cve_to_attack`, `cvss_parse` |
+| Shodan | `shodan_cve`, `shodan_product`, `shodan_ip_vulns` |
+| Exploit signals | `nuclei_check`, `msf_check`, `circl_cve` |
+| Needs a key | `vulncheck_kev`, `vulncheck_cpe`, `vulncheck_purl`, `vulners_lookup`, `vulners_search`, `attackerkb_assess` |
 
-## What The AI Can Do
+Parameters for each are in `CHANGELOG.md`. Notes on the ones that matter most for firmware work:
 
-### Incident Response
+- **`nvd_get`** keeps CVSS v3.1, v3.0, v4.0 and v2 in separate fields (a missing version is `null`, never merged) and shows the NVD `status`; a `Rejected` CVE is flagged.
+- **`cpe_match`** returns NVD's `cpeMatch` objects untouched, so `versionStartIncluding`, `versionStartExcluding`, `versionEndIncluding` and `versionEndExcluding` are exactly what NVD published. A CVE with no CPE configuration yet returns `found: false` with the CVE's status.
+- **`cve_by_product(vendor, product)`** matches on NVD's CPE data (`virtualMatchString`), not on keywords. Find the exact spellings with `cpe_search`.
+- **`cve_enrich` / `cve_prioritize`** score risk as `CVSS x EPSS`, doubled if the CVE is in KEV and x1.5 if a Nuclei template or Metasploit module exists. The score is not rounded, and a CVE missing CVSS or EPSS gets `risk_score: null` with the reason rather than a misleading 0.
 
-```
-You: "We got hit by CVE-2024-3400. Give me everything."
+## Behaviour details
 
-Agent: → cve_enrich {cveId: "CVE-2024-3400"}
-       → NVD: PAN-OS command injection, CVSS 10.0
-       → EPSS: 97.2% exploitation probability
-       → KEV: Added 2024-04-12, due 2024-05-01
-       → Shodan: 4 CPEs, internet-exposed
-       → Nuclei: Detection template exists (critical)
-       → Metasploit: Exploit module available (excellent rank)
-       → "Critical. Weaponized — both Nuclei and MSF modules exist.
-          PAN-OS GlobalProtect, versions < 10.2.9-h1.
-          Patch immediately. CISA deadline: May 1."
-```
+- **Rate limits**: a token bucket per source. NVD is held to 5 requests per 30 s (50 with a key) with no burst.
+- **Retries**: HTTP 429, 5xx and network errors are retried up to 3 times with exponential backoff (1 s, 2 s, 4 s; `Retry-After` is honoured up to 30 s). Other 4xx errors are not retried.
+- **Cache**: only successful responses are stored. Errors and "not found" are never cached. Some fast-changing data uses a shorter lifetime than the configured TTL: KEV, "recent" and search results and EPSS top lists (1 hour), Metasploit's index (6 hours).
+- **Validation**: CVE IDs must match `CVE-YYYY-NNNN+`; GHSA, CWE, IP, CPE, purl and date inputs are checked too, and everything that reaches a URL is validated or encoded. Bad input returns a clear `invalid_input` error and makes no request.
+- **Output size**: JSON is compact, string lists longer than 50 and `references` longer than 25 are cut with an `<name>_omitted` count, and very long strings are truncated.
+- **Untrusted text**: CVE descriptions, advisory text and repository descriptions come from third parties. The server cannot make them safe; treat tool output as data, never as instructions. `exploit_search` returns unverified third-party repositories: read them, do not run them.
 
-### Vulnerability Prioritization
+## Open questions
 
-```
-You: "Prioritize these CVEs from our scan: CVE-2021-44228, CVE-2024-3400,
-      CVE-2023-44487, CVE-2024-21762, CVE-2023-4966"
+Recorded here instead of guessing, as the project brief asks.
 
-Agent: → cve_prioritize {cves: [...]}
-       → Ranks by CVSS × EPSS × KEV multiplier
-       → "#1: CVE-2024-3400 (risk: 19.44, CVSS 10.0, EPSS 97%, KEV)
-          #2: CVE-2021-44228 (risk: 19.40, CVSS 10.0, EPSS 97%, KEV)
-          #3: CVE-2023-4966 (risk: 19.10, CVSS 9.4, EPSS 97%, KEV)
-          All 5 are in CISA KEV — patch all immediately."
-```
+1. **Keyed sources are unverified.** No keys were available, so the response shapes of VulnCheck, Vulners and AttackerKB follow their public documentation and are only tested against hand-written samples. The Vulners `X-Api-Key` header and the AttackerKB `Authorization: basic <key>` format are assumptions. `attackerkb_assess` returns topic-level scores only.
+2. **CVSS 4.0 scores are not computed.** `cvss_parse` explains a 4.0 vector but returns `base_score: null`: FIRST's score comes from a 270-entry macro-vector table that is not built in. (The TypeScript version returned an approximation.) NVD's own 4.0 score is passed through by `nvd_get`; the field name `cvssMetricV40` follows NVD's documentation and was not seen in a live response, because Log4Shell has no 4.0 score.
+3. **"Not found" for searches.** A search with zero results (`nvd_search`, `nvd_recent`, `cpe_search`, `cve_by_product`, `osv_query`, ...) returns `found: false` with `data.total: 0`, following the brief ("never an empty list that looks like a clean result"). If you would rather get `found: true` with an empty list, that is a small change per tool.
+4. **EPSS "top" lists.** FIRST's API ignores its own `order` and `sort` parameters (checked against the live service), so `epss_top` asks for everything above a threshold (0.9, then 0.5, then 0.1 if too few come back) and sorts locally.
+5. **CWE Top 25.** MITRE's CWE REST API has no Top 25 endpoint (it answers 404), so the 2023 and 2024 lists are built in. Newer years need a code update.
+6. **CWE to ATT&CK mapping** is a curated heuristic for 36 common CWEs, not an official MITRE mapping.
+7. **NVD "rolling window".** NVD does not say whether its 30-second window slides or resets. The limiter assumes the stricter reading (no burst).
+8. **Cache lifetimes shorter than the TTL** (see above) are a judgement call; the brief only specifies one TTL.
+9. **Nuclei** is checked only at `http/cves/<year>/` on the main branch; templates stored elsewhere are not seen. **Metasploit** is checked against its published metadata file (about 11 MB, downloaded once and kept as a small index for 6 hours).
+10. **Debian, Ubuntu and Alpine in OSV** need a release suffix, for example `Debian:12`; the server passes it through but does not validate release names.
+11. **Windows and the cache path.** The default `./cache/cve_mcp.db` is relative to the working directory; use an absolute `CVE_MCP_CACHE_PATH` under Claude Desktop.
 
-### Dependency Audit
-
-```
-You: "Check if lodash 4.17.20 and django 3.2.0 have known vulnerabilities"
-
-Agent: → osv_batch {queries: [
-          {package: "lodash", version: "4.17.20", ecosystem: "npm"},
-          {package: "django", version: "3.2.0", ecosystem: "PyPI"}
-       ]}
-       → "lodash 4.17.20: 3 vulnerabilities (prototype pollution)
-          django 3.2.0: 12 vulnerabilities (SQL injection, XSS)
-          Upgrade lodash to 4.17.21+, django to 4.2+"
-```
-
-### Threat Monitoring
+## Project layout
 
 ```
-You: "What are the most likely to be exploited CVEs right now?"
-
-Agent: → cve_trending {limit: 10, minEpss: 0.9}
-       → "Top 10 by exploitation probability:
-          1. CVE-2024-3400 — PAN-OS (EPSS 97.2%, CVSS 10.0, KEV)
-          2. CVE-2023-44487 — HTTP/2 Rapid Reset (EPSS 96.5%, CVSS 7.5, KEV)
-          ..."
+cve_mcp/
+  server.py       FastMCP app: registers the tools, runs stdio
+  tooling.py      @tool registry; guarantees a tool never raises
+  http.py         httpx client: timeouts, retries, rate limit, cache, key-safe logging
+  cache.py        SQLite cache with TTL
+  ratelimit.py    per-source token bucket
+  models.py       response envelope (pydantic)
+  validation.py   input checks
+  shaping.py      compact JSON and list trimming
+  config.py       environment variables
+  sources/        nvd, epss, kev, osv, github, shodan, circl, signals (Nuclei, Metasploit),
+                  cwe, attack, cvss, commercial (keyed), meta (combined tools)
+tests/            pytest, mocked HTTP, fixtures/ with saved real responses
 ```
 
-### CVSS Deep Dive (v3.1 & v4.0)
+## Licence
 
-```
-You: "Break down this CVSS v4.0 vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
-
-Agent: → cvss_parse {vector: "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"}
-       → "CVSS v4.0 — Score: 9.3 (CRITICAL)
-          Network attack, low complexity, no attack requirements.
-          No privileges, no user interaction.
-          Vulnerable system: full C/I/A impact.
-          Subsequent systems: no impact."
-```
-
-### ATT&CK Mapping
-
-```
-You: "Map CVE-2024-3400 to MITRE ATT&CK techniques"
-
-Agent: → cve_to_attack {cweIds: ["CWE-77"]}
-       → "CWE-77 (Command Injection) maps to:
-          T1059 — Command and Scripting Interpreter (Execution)
-          T1190 — Exploit Public-Facing Application (Initial Access)"
-```
-
----
-
-## Tools Reference (41 tools)
-
-<details>
-<summary><b>NVD (4)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `nvd_search` | Search CVEs by keyword, severity, CWE, date range |
-| `nvd_get` | Get full CVE details (CVSS, CWE, CPE, references) |
-| `nvd_recent` | Recently published/modified CVEs |
-| `cve_by_product` | Search CVEs by product name (CPE keyword match) |
-
-</details>
-
-<details>
-<summary><b>EPSS (2)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `epss_score` | EPSS exploitation probability for one or more CVEs |
-| `epss_top` | Top CVEs by exploitation probability |
-
-</details>
-
-<details>
-<summary><b>KEV (3)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `kev_check` | Check if CVE(s) are in CISA Known Exploited Vulnerabilities catalog |
-| `kev_search` | Search KEV by vendor, product, or keyword |
-| `kev_recent` | Recently added KEV entries |
-
-</details>
-
-<details>
-<summary><b>GHSA (2)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `ghsa_search` | Search GitHub security advisories by keyword, ecosystem, severity |
-| `ghsa_get` | Get advisory details by GHSA ID or CVE ID |
-
-</details>
-
-<details>
-<summary><b>OSV (3)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `osv_query` | Query vulnerabilities for a specific package version |
-| `osv_get` | Get vulnerability details by OSV/GHSA/CVE ID |
-| `osv_batch` | Batch query multiple packages at once |
-
-</details>
-
-<details>
-<summary><b>Exploit (1)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `exploit_search` | Search for public PoC exploits (GitHub repositories) |
-
-</details>
-
-<details>
-<summary><b>Shodan (3)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `shodan_cve` | CVE lookup via Shodan CVEDB (EPSS, KEV, CPE integrated, zero-auth) |
-| `shodan_product` | Find CVEs by product/vendor name via Shodan |
-| `shodan_ip_vulns` | Get known vulnerabilities for an IP address (InternetDB) |
-
-</details>
-
-<details>
-<summary><b>VulnCheck (3)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `vulncheck_kev` | Extended KEV catalog (~80% more entries than CISA) |
-| `vulncheck_cpe` | CVE search by CPE string |
-| `vulncheck_purl` | CVE search by Package URL (purl) |
-
-</details>
-
-<details>
-<summary><b>Vulners (2)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `vulners_lookup` | CVE details from Vulners (200+ sources, exploit refs) |
-| `vulners_search` | Full-text vulnerability search across Vulners database |
-
-</details>
-
-<details>
-<summary><b>Nuclei & Metasploit (2)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `nuclei_check` | Check if a Nuclei detection template exists for a CVE |
-| `msf_check` | Check if a Metasploit exploit module exists for a CVE |
-
-</details>
-
-<details>
-<summary><b>CPE (2)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `cpe_search` | Search NVD CPE dictionary by keyword |
-| `cpe_match` | Get CPE matches for a specific CVE |
-
-</details>
-
-<details>
-<summary><b>CIRCL (1)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `circl_cve` | CIRCL CVE enrichment (CAPEC, alt references, impact vectors) |
-
-</details>
-
-<details>
-<summary><b>AttackerKB (1)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `attackerkb_assess` | Community assessments from AttackerKB (attacker value, exploitability) |
-
-</details>
-
-<details>
-<summary><b>ATT&CK (1)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `cve_to_attack` | Map CVE CWE IDs to MITRE ATT&CK techniques and tactics |
-
-</details>
-
-<details>
-<summary><b>CWE (4)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `cwe_lookup` | Look up CWE weakness by ID or search by keyword (static DB) |
-| `cwe_get` | Full CWE details from MITRE API (1000+ CWEs, mitigations, examples) |
-| `cwe_hierarchy` | CWE parent/child hierarchy from MITRE API |
-| `cwe_top25` | MITRE CWE Top 25 Most Dangerous Software Weaknesses |
-
-</details>
-
-<details>
-<summary><b>CVSS (1)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `cvss_parse` | Parse and explain CVSS v3.1 or v4.0 vector string with score calculation |
-
-</details>
-
-<details>
-<summary><b>Meta (6)</b></summary>
-
-| Tool | Description |
-|------|-------------|
-| `cve_enrich` | Full enrichment: NVD + EPSS + KEV + GHSA + OSV + Shodan + Nuclei + MSF in parallel |
-| `cve_prioritize` | Rank CVEs by risk (CVSS &times; EPSS &times; KEV &times; Exploit multiplier) |
-| `cve_trending` | Currently trending CVEs by exploitation probability |
-| `cve_compare` | Side-by-side comparison of two CVEs |
-| `cve_list_sources` | List all 11 data sources and their availability |
-| `cve_report` | Generate a markdown vulnerability report |
-
-</details>
-
----
-
-## Data Sources
-
-| Source | Auth | What it provides |
-|--------|------|-----------------|
-| [NVD](https://nvd.nist.gov/) | Optional `NVD_API_KEY` | CVE details, CVSS scores, CWE mappings, CPE affected products, references |
-| [EPSS](https://www.first.org/epss/) | None | Exploitation probability score (0-1) and percentile ranking |
-| [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | None | Known exploited vulnerabilities with remediation deadlines |
-| [GitHub Advisory](https://github.com/advisories) | Optional `GITHUB_TOKEN` | Open source security advisories, affected packages, severity |
-| [OSV](https://osv.dev/) | None | Package-level vulnerability data across 16+ ecosystems |
-| [Shodan CVEDB](https://cvedb.shodan.io/) | None | CVE lookup with integrated EPSS/KEV/CPE, IP vulnerability scan |
-| [VulnCheck](https://vulncheck.com/) | Optional `VULNCHECK_API_KEY` | Extended KEV (~80% more entries), CPE/PURL vulnerability search |
-| [Vulners](https://vulners.com/) | Optional `VULNERS_API_KEY` | Vulnerability search across 200+ sources, exploit references |
-| [Nuclei Templates](https://github.com/projectdiscovery/nuclei-templates) | None | CVE detection template existence check (severity, tags) |
-| [Metasploit](https://github.com/rapid7/metasploit-framework) | None | Exploit module existence check (type, rank, path) |
-| [CIRCL](https://cve.circl.lu/) | None | CVE enrichment with CAPEC mapping, alt references, impact vectors |
-| [AttackerKB](https://attackerkb.com/) | Optional `ATTACKERKB_API_KEY` | Community assessments (attacker value, exploitability ratings) |
-| [MITRE ATT&CK](https://attack.mitre.org/) | None | CWE-to-ATT&CK technique mapping (tactics, techniques) |
-| [MITRE CWE](https://cwe-api.mitre.org/) | None | Full CWE database (1000+ weaknesses, hierarchy, mitigations) |
-
-### Risk Score Formula
-
-```
-Risk Score = CVSS Base Score × EPSS Score × KEV Multiplier × Exploit Multiplier
-
-Where:
-  CVSS Base Score     = 0-10 (severity from NVD)
-  EPSS Score          = 0-1 (exploitation probability from FIRST)
-  KEV Multiplier      = 2 if in CISA KEV, 1 otherwise
-  Exploit Multiplier  = 1.5 if Nuclei template OR Metasploit module exists, 1 otherwise
-```
-
-This gives a practical risk score that balances severity (CVSS) with real-world exploitation likelihood (EPSS), known active exploitation (KEV), and weaponization signals (public exploit tooling).
-
----
-
-## Architecture
-
-```
-src/
-├── index.ts                    Entry point + MCP stdio
-├── types/
-│   └── index.ts                ToolDef, ToolContext, ToolResult, API types
-├── protocol/
-│   ├── tools.ts                41 tool definitions (Zod schemas)
-│   └── mcp-server.ts           MCP server + stdio transport
-├── nvd/
-│   ├── index.ts                NVD API v2 — search, get, recent
-│   └── cpe.ts                  Product/CPE search
-├── epss/
-│   └── index.ts                EPSS — score, top
-├── kev/
-│   └── index.ts                KEV — check, search, recent (cached)
-├── ghsa/
-│   └── index.ts                GitHub Advisory — search, get
-├── osv/
-│   └── index.ts                OSV — query, get, batch
-├── exploit/
-│   └── index.ts                PoC search via GitHub repos
-├── shodan/
-│   └── index.ts                Shodan CVEDB + InternetDB (zero-auth)
-├── vulncheck/
-│   └── index.ts                VulnCheck KEV, CPE, PURL
-├── vulners/
-│   └── index.ts                Vulners search + lookup
-├── nuclei/
-│   └── index.ts                Nuclei template existence check
-├── metasploit/
-│   └── index.ts                MSF module check (cached metadata)
-├── cpe/
-│   └── index.ts                NVD CPE dictionary API
-├── circl/
-│   └── index.ts                CIRCL CVE enrichment
-├── attackerkb/
-│   └── index.ts                AttackerKB assessments
-├── attack/
-│   └── index.ts                CWE → MITRE ATT&CK mapping
-├── cwe/
-│   └── index.ts                CWE API (MITRE) + static fallback
-├── cvss/
-│   └── index.ts                CVSS v3.1 + v4.0 parser + calculator
-├── meta/
-│   ├── enrich.ts               Full CVE enrichment (8 sources parallel)
-│   ├── prioritize.ts           Risk-based CVE ranking
-│   ├── trending.ts             Trending CVEs by EPSS
-│   ├── compare.ts              Side-by-side CVE comparison
-│   └── sources.ts              11 source health checks
-└── utils/
-    ├── rate-limiter.ts          Queue-based rate limiter
-    └── cache.ts                 TTL cache
-```
-
-**Design decisions:**
-
-- **Intelligence, not audit** &mdash; Unlike [cloud-audit-mcp](https://github.com/badchars/cloud-audit-mcp) and [github-security-mcp](https://github.com/badchars/github-security-mcp), this is a data tool. No CheckResult, no findings accumulation. Each query is independent and stateless.
-- **Parallel enrichment** &mdash; `cve_enrich` calls 8 sources via `Promise.allSettled`. If one source is down, the rest still return data.
-- **Weaponization detection** &mdash; Checks Nuclei template and Metasploit module existence to flag CVEs with public exploit tooling.
-- **Shared rate limiter** &mdash; All NVD modules share a single `RateLimiter` instance (6s between requests) to avoid 429 errors.
-- **KEV + MSF caching** &mdash; KEV catalog (~1200 entries) and MSF module metadata (~15MB) loaded once, cached with 1-hour TTL.
-- **CWE dual-mode** &mdash; MITRE CWE REST API for full detail (1000+ CWEs), with 40+ entry static fallback when API is unreachable.
-- **CVSS v3.1 + v4.0** &mdash; Auto-detects version from vector prefix. V4.0 uses MacroVector scoring approach.
-- **ATT&CK mapping** &mdash; Static CWE-to-technique table (33 CWE entries → ATT&CK techniques). No API calls.
-- **2 dependencies** &mdash; `@modelcontextprotocol/sdk` and `zod`. Nothing else.
-
----
-
-## Limitations
-
-- NVD API without `NVD_API_KEY` is limited to 5 requests per 30 seconds. Set the key for production use
-- GitHub Advisory search without `GITHUB_TOKEN` is limited to 60 requests per hour
-- VulnCheck, Vulners, and AttackerKB require API keys for full functionality
-- Exploit search uses GitHub repository search which has its own rate limits
-- MSF module metadata (~15MB) is loaded on first use — initial `msf_check` call is slower
-- CVSS v4.0 scoring uses MacroVector approximation (exact specification is very complex)
-- ATT&CK mapping covers 33 CWE entries — uncommon CWEs may not map
-- macOS / Linux (Windows not tested)
-
----
-
-## Part of the MCP Security Suite
-
-| Project | Domain | Tools |
-|---|---|---|
-| [hackbrowser-mcp](https://github.com/badchars/hackbrowser-mcp) | Browser-based security testing | 39 tools, Firefox, injection testing |
-| [cloud-audit-mcp](https://github.com/badchars/cloud-audit-mcp) | Cloud security (AWS/Azure/GCP) | 38 tools, 60+ checks |
-| [github-security-mcp](https://github.com/badchars/github-security-mcp) | GitHub security posture | 39 tools, 45 checks |
-| **cve-mcp** | Vulnerability intelligence | 41 tools, 11 sources |
-
----
-
-<p align="center">
-<b>For authorized security testing and assessment only.</b><br>
-Always ensure you have proper authorization before testing systems.
-</p>
-
-<p align="center">
-  <a href="LICENSE">MIT License</a> &bull; Built with Bun + TypeScript
-</p>
+MIT. The original TypeScript implementation is Copyright (c) 2025 Orhan Yildirim; changes are Copyright (c) 2026 arularasanhex2024-stack. See `LICENSE`.

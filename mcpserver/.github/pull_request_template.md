@@ -8,7 +8,7 @@
 
 ## Testing
 
-- [ ] `bun run build` passes
+- [ ] `pytest` passes
 - [ ] Tested with MCP client
 
 ## Related Issues

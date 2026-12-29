@@ -1,0 +1,956 @@
+{
+ "resultsPerPage": 1,
+ "startIndex": 0,
+ "totalResults": 1,
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2026-12-29T17:26:24.912",
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2021-44228",
+    "sourceIdentifier": "security@apache.org",
+    "published": "2021-12-10T10:15:09.143",
+    "lastModified": "2026-08-11T19:33:44.513",
+    "vulnStatus": "Analyzed",
+    "cveTags": [],
+    "descriptions": [
+     {
+      "lang": "en",
+      "value": "Apache Log4j2 2.0-beta9 through 2.15.0 (excluding security releases 2.12.2, 2.12.3, and 2.3.1) JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints. An attacker who can control log messages or log message parameters can execute arbitrary code loaded from LDAP servers when message lookup substitution is enabled. From log4j 2.15.0, this behavior has been disabled by default. From version 2.16.0 (along with 2.12.2, 2.12.3, and 2.3.1), this functionality has been completely removed. Note that this vulnerability is specific to log4j-core and does not affect log4net, log4cxx, or other Apache Logging Services projects."
+     },
+     {
+      "lang": "es",
+      "value": "Las características JNDI de Apache Log4j2 2.0-beta9 hasta 2.15.0 (excluyendo las versiones de seguridad 2.12.2, 2.12.3 y 2.3.1) utilizadas en la configuración, los mensajes de registro y los parámetros no protegen contra LDAP controlado por un atacante y otros puntos finales relacionados con JNDI. Un atacante que pueda controlar los mensajes de registro o los parámetros de los mensajes de registro puede ejecutar código arbitrario cargado desde servidores LDAP cuando la sustitución de la búsqueda de mensajes está habilitada. A partir de la versión 2.15.0 de log4j, este comportamiento ha sido deshabilitado por defecto. A partir de la versión 2.16.0 (junto con las versiones 2.12.2, 2.12.3 y 2.3.1), esta funcionalidad se ha eliminado por completo. Tenga en cuenta que esta vulnerabilidad es específica de log4j-core y no afecta a log4net, log4cxx u otros proyectos de Apache Logging Services"
+     }
+    ],
+    "affected": [
+     {
+      "source": "security@apache.org",
+      "affectedData": [
+       {
+        "vendor": "Apache Software Foundation",
+        "product": "Apache Log4j2",
+        "versions": [
+         {
+          "version": "2.0-beta9",
+          "lessThan": "log4j-core*",
+          "versionType": "custom",
+          "status": "affected",
+          "changes": [
+           {
+            "at": "2.3.1",
+            "status": "unaffected"
+           },
+           {
+            "at": "2.4",
+            "status": "affected"
+           },
+           {
+            "at": "2.12.2",
+            "status": "unaffected"
+           },
+           {
+            "at": "2.13.0",
+            "status": "affected"
+           },
+           {
+            "at": "2.15.0",
+            "status": "unaffected"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+        "baseScore": 10.0,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 6.0
+      },
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+        "baseScore": 10.0,
+        "baseSeverity": "CRITICAL",
+        "attackVector": "NETWORK",
+        "attackComplexity": "LOW",
+        "privilegesRequired": "NONE",
+        "userInteraction": "NONE",
+        "scope": "CHANGED",
+        "confidentialityImpact": "HIGH",
+        "integrityImpact": "HIGH",
+        "availabilityImpact": "HIGH"
+       },
+       "exploitabilityScore": 3.9,
+       "impactScore": 6.0
+      }
+     ],
+     "cvssMetricV2": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "2.0",
+        "vectorString": "AV:N/AC:M/Au:N/C:C/I:C/A:C",
+        "baseScore": 9.3,
+        "accessVector": "NETWORK",
+        "accessComplexity": "MEDIUM",
+        "authentication": "NONE",
+        "confidentialityImpact": "COMPLETE",
+        "integrityImpact": "COMPLETE",
+        "availabilityImpact": "COMPLETE"
+       },
+       "baseSeverity": "HIGH",
+       "exploitabilityScore": 8.6,
+       "impactScore": 10.0,
+       "acInsufInfo": false,
+       "obtainAllPrivilege": false,
+       "obtainUserPrivilege": false,
+       "obtainOtherPrivilege": false,
+       "userInteractionRequired": false
+      }
+     ],
+     "ssvcV203": [
+      {
+       "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+       "ssvcData": {
+        "timestamp": "2025-02-04T14:25:34.416117Z",
+        "id": "CVE-2021-44228",
+        "options": [
+         {
+          "exploitation": "active"
+         },
+         {
+          "automatable": "yes"
+         },
+         {
+          "technicalImpact": "total"
+         }
+        ],
+        "role": "CISA Coordinator",
+        "version": "2.0.3"
+       }
+      }
+     ]
+    },
+    "cisaExploitAdd": "2021-12-10",
+    "cisaActionDue": "2021-12-24",
+    "cisaRequiredAction": "For all affected software assets for which updates exist, the only acceptable remediation actions are: 1) Apply updates; OR 2) remove affected assets from agency networks. Temporary mitigations using one of the measures provided at https://www.cisa.gov/uscert/ed-22-02-apache-log4j-recommended-mitigation-measures are only acceptable until updates are available.",
+    "cisaVulnerabilityName": "Apache Log4j2 Remote Code Execution Vulnerability",
+    "weaknesses": [
+     {
+      "source": "security@apache.org",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-20"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-400"
+       },
+       {
+        "lang": "en",
+        "value": "CWE-502"
+       }
+      ]
+     },
+     {
+      "source": "nvd@nist.gov",
+      "type": "Secondary",
+      "description": [
+       {
+        "lang": "en",
+        "value": "CWE-917"
+       }
+      ]
+     }
+    ],
+    "configurations": [
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:6bk1602-0aa12-0tp0_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.7.0",
+          "matchCriteriaId": "BD64FC36-CC7B-4FD7-9845-7EA1DDB0E627"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:6bk1602-0aa12-0tp0:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CF99FE8F-40D0-48A8-9A40-43119B259535"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:6bk1602-0aa22-0tp0_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.7.0",
+          "matchCriteriaId": "D0012304-B1C8-460A-B891-42EBF96504F5"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:6bk1602-0aa22-0tp0:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F3F61BCB-64FA-463C-8B95-8868995EDBC0"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:6bk1602-0aa32-0tp0_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.7.0",
+          "matchCriteriaId": "B02BCF56-D9D3-4BF3-85A2-D445E997F5EC"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:6bk1602-0aa32-0tp0:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B5A189B7-DDBF-4B84-997F-637CEC5FF12B"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:6bk1602-0aa42-0tp0_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.7.0",
+          "matchCriteriaId": "4A2DB5BA-1065-467A-8FB6-81B5EC29DC0C"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:6bk1602-0aa42-0tp0:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "035AFD6F-E560-43C8-A283-8D80DAA33025"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:6bk1602-0aa52-0tp0_firmware:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.7.0",
+          "matchCriteriaId": "809EB87E-561A-4DE5-9FF3-BBEE0FA3706E"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:6bk1602-0aa52-0tp0:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4594FF76-A1F8-4457-AE90-07D051CD0DCB"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.0.1",
+          "versionEndExcluding": "2.3.1",
+          "matchCriteriaId": "03FA5E81-F9C0-403E-8A4B-E4284E4E7B72"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.4.0",
+          "versionEndExcluding": "2.12.2",
+          "matchCriteriaId": "AED3D5EC-DAD5-4E5F-8BBD-B4E3349D84FC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "2.13.0",
+          "versionEndExcluding": "2.15.0",
+          "matchCriteriaId": "D31D423D-FC4D-428A-B863-55AF472B80DC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:2.0:-:*:*:*:*:*:*",
+          "matchCriteriaId": "17854E42-7063-4A55-BF2A-4C7074CC2D60"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:2.0:beta9:*:*:*:*:*:*",
+          "matchCriteriaId": "53F32FB2-6970-4975-8BD0-EAE12E9AD03A"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:2.0:rc1:*:*:*:*:*:*",
+          "matchCriteriaId": "B773ED91-1D39-42E6-9C52-D02210DE1A94"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apache:log4j:2.0:rc2:*:*:*:*:*:*",
+          "matchCriteriaId": "EF24312D-1A62-482E-8078-7EC24758B710"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:siemens:sppa-t3000_ses3000_firmware:*:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E8320869-CBF4-4C92-885C-560C09855BFA"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:siemens:sppa-t3000_ses3000:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "755BA221-33DD-40A2-A517-8574D042C261"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:capital:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2019.1",
+          "matchCriteriaId": "9AAF12D5-7961-4344-B0CC-BE1C673BFE1F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:capital:2019.1:-:*:*:*:*:*:*",
+          "matchCriteriaId": "19CB7B44-1877-4739-AECB-3E995ED03FC9"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:capital:2019.1:sp1912:*:*:*:*:*:*",
+          "matchCriteriaId": "A883D9C2-F2A4-459F-8000-EE288DC0DD17"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:comos:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "10.4.2",
+          "matchCriteriaId": "9CD4AC6F-B8D3-4588-B3BD-55C9BAF4AAAC"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:desigo_cc_advanced_reports:3.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "8AFD64AC-0826-48FB-91B0-B8DF5ECC8775"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:desigo_cc_advanced_reports:4.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "BB524B33-68E7-46A2-B5CE-BCD9C3194B8B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:desigo_cc_advanced_reports:4.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5F852C6D-44A0-4CCE-83C7-4501CAD73F9F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:siemens:desigo_cc_advanced_reports:4.2:*:*:*:*:*:*:*",
+          "matchCriteriaId": "AA61161C-C2E7-4852-963E-E2D3DFBFDC7B"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:computer_vision_annotation_tool:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "12A06BF8-E4DC-4389-8A91-8AC7598E0009"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:datacenter_manager:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "5.1",
+          "matchCriteriaId": "EAD1E1F3-F06B-4D17-8854-2CDA7E6D872D"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:genomics_kernel_library:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "18989EBC-E1FB-473B-83E0-48C8896C2E96"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:oneapi_sample_browser:-:*:*:*:*:eclipse:*:*",
+          "matchCriteriaId": "EDE66B6C-25E5-49AE-B35F-582130502222"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:secure_device_onboard:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "22BEE177-D117-478C-8EAD-9606DEDF9FD5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:intel:system_studio:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FC619106-991C-413A-809D-C2410EBA4CDB"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:debian:debian_linux:9.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DEECE5FC-CACF-4496-A3E7-164736409252"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:debian:debian_linux:10.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "07B237A9-69A3-4A9C-9DA0-4E06BD37AE73"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:debian:debian_linux:11.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "FA6FEEC2-9F11-4643-8827-749718254FED"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:fedoraproject:fedora:34:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A930E247-0B43-43CB-98FF-6CE7B8189835"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:fedoraproject:fedora:35:*:*:*:*:*:*:*",
+          "matchCriteriaId": "80E516C0-98A4-4ADE-B69F-66A772E2BAAA"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:sonicwall:email_security:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "10.0.13",
+          "matchCriteriaId": "CA7D45EF-18F7-43C6-9B51-ABAB7B0CA3CD"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:linux:*:*",
+          "matchCriteriaId": "F3E0B672-3E06-4422-B2A4-0BD073AEC2A1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:vmware_vsphere:*:*",
+          "matchCriteriaId": "3A756737-1CC4-42C2-A4DF-E1C893B4E2D5"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:windows:*:*",
+          "matchCriteriaId": "B55E8D50-99B4-47EC-86F9-699B67D473CE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:brocade_san_navigator:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "25FA7A4D-B0E2-423E-8146-E221AE2D6120"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:cloud_insights:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "26FCA75B-4282-4E0F-95B4-640A82C8E91C"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:cloud_manager:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "197D0D80-6702-4B61-B681-AFDBA7D69067"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:cloud_secure_agent:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F0F202E8-97E6-4BBB-A0B6-4CA3F5803C08"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:netapp:oncommand_insight:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F1BE6C1F-2565-4E97-92AA-16563E5660A5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:advanced_malware_protection_virtual_private_cloud_appliance:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.5.4",
+          "matchCriteriaId": "4E52AF19-0158-451B-8E36-02CB6406083F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:automated_subsea_tuning:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2.1.0",
+          "matchCriteriaId": "CB21CFB4-4492-4C5D-BD07-FFBE8B5D92B6"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:broadworks:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "2021.11_1.162",
+          "matchCriteriaId": "97426511-9B48-46F5-AC5C-F9781F1BAE2F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:business_process_automation:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.0.000.115",
+          "matchCriteriaId": "82306B9F-AE97-4E29-A8F7-2E5BA52998A7"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:business_process_automation:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "3.1.000.000",
+          "versionEndExcluding": "3.1.000.044",
+          "matchCriteriaId": "4C903C85-DC0F-47D8-B8BE-7A666877B017"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:business_process_automation:*:*:*:*:*:*:*:*",
+          "versionStartIncluding": "3.2.000.000",
+          "versionEndExcluding": "3.2.000.009",
+          "matchCriteriaId": "E4C6F9E0-5DCE-431D-AE7E-B680AC1F9332"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloud_connect:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "12.6\\(1\\)",
+          "matchCriteriaId": "52CF6199-8028-4076-952B-855984F30129"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "4.10.0.16",
+          "matchCriteriaId": "622BB8D9-AC81-4C0F-A5C5-C5E51F0BC0D1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "operator": "AND",
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_1010:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "7FFE3880-4B85-4E23-9836-70875D5109F7"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_1120:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "727A02E8-40A1-4DFE-A3A2-91D628D3044F"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_1140:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "19F6546E-28F4-40DC-97D6-E0E023FE939B"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_1150:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "EB3B0EC3-4654-4D90-9D41-7EC2AD1DDF99"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_2110:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "52D96810-5F79-4A83-B8CA-D015790FCF72"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_2120:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "16FE2945-4975-4003-AE48-7E134E167A7F"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_2130:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "DCE7122A-5AA7-4ECD-B024-E27C9D0CFB7B"
+         },
+         {
+          "vulnerable": false,
+          "criteria": "cpe:2.3:h:cisco:firepower_2140:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "976901BF-C52C-4F81-956A-711AF8A60140"
+         }
+        ]
+       },
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.2.3:*:*:*:*:*:*:*",
+          "matchCriteriaId": "82C8AD48-0130-4C20-ADEC-697668E2293B"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.3.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "4E75EF7C-8D71-4D70-91F0-74FC99A90CC3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.4.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "2DB7EE7D-8CB4-4804-9F9D-F235608E86E1"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.5.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "77571973-2A94-4E15-AC5B-155679C3C565"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.6.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CA405A50-3F31-48ED-9AF1-4B02F5B367DE"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:6.7.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "D3753953-04E8-4382-A6EC-CD334DD83CF4"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:7.0.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "B4A5F89F-1296-4A0F-A36D-082A481F190F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:o:cisco:fxos:7.1.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "F50F48AF-44FF-425C-9685-E386F956C901"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:automated_subsea_tuning:02.01.00:*:*:*:*:*:*:*",
+          "matchCriteriaId": "A4D28E76-56D4-4C9A-A660-7CD7E0A1AC9F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:broadworks:-:*:*:*:*:*:*:*",
+          "matchCriteriaId": "CD975A0E-00A6-475E-9064-1D64E4291499"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter_suite:4.10.0.15:*:*:*:*:*:*:*",
+          "matchCriteriaId": "9C6EE38C-5396-4ACE-8FA3-B147251C6D9F"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter_suite:5.3.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "E5569201-9A97-481E-96FD-7F41697BD5EA"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter_suite:5.4.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "10A33C3D-5890-430B-9284-3E28F03ADAE8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter_suite:5.5.0:*:*:*:*:*:*:*",
+          "matchCriteriaId": "777C92AC-A9B6-4204-99D1-EA7E3EE366A3"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:cloudcenter_suite:5.5.1:*:*:*:*:*:*:*",
+          "matchCriteriaId": "5A908014-8E8B-477D-9E81-3801F43723BB"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:cisco:common_services_platform_collector:002.009\\(000.000\\):*:*:*:*:*:*:*",
+          "matchCriteriaId": "BAC1A386-04C7-45B2-A883-1CD9AB60C14B"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:snowsoftware:snow_commander:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "8.10.0",
+          "matchCriteriaId": "A2CBCDC4-02DF-47F4-A01C-7CBCB2FF0163"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:snowsoftware:vm_access_proxy:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "3.6",
+          "matchCriteriaId": "C42D44C8-9894-4183-969B-B38FDA1FEDF9"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:bentley:synchro:*:*:*:*:pro:*:*:*",
+          "versionStartIncluding": "6.1",
+          "versionEndExcluding": "6.2.4.2",
+          "matchCriteriaId": "452D8730-F273-4AB4-9221-E82EC2CAAFD8"
+         },
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:bentley:synchro_4d:*:*:*:*:pro:*:*:*",
+          "versionEndExcluding": "6.4.3.2",
+          "matchCriteriaId": "F2EF5054-EECB-4489-B27A-AACB96B25B97"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:percussion:rhythmyx:*:*:*:*:*:*:*:*",
+          "versionEndIncluding": "7.3.2",
+          "matchCriteriaId": "16E0A04D-30BE-4AB3-85A1-13AF614C425C"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "nodes": [
+       {
+        "operator": "OR",
+        "negate": false,
+        "cpeMatch": [
+         {
+          "vulnerable": true,
+          "criteria": "cpe:2.3:a:apple:xcode:*:*:*:*:*:*:*:*",
+          "versionEndExcluding": "13.3",
+          "matchCriteriaId": "E0755E91-2F36-4EC3-8727-E8BF0427E663"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "references": [
+     {
+      "url": "http://packetstormsecurity.com/files/165225/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/165260/VMware-Security-Advisory-2021-0028.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/165261/Apache-Log4j2-2.14.1-Information-Disclosure.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/165270/Apache-Log4j2-2.14.1-Remote-Code-Execution.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Exploit",
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/165281/Log4j2-Log4Shell-Regexes.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     },
+     {
+      "url": "http://packetstormsecurity.com/files/165282/Log4j-Payload-Generator.html",
+      "source": "security@apache.org",
+      "tags": [
+       "Third Party Advisory",
+       "VDB Entry"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

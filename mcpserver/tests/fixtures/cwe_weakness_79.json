@@ -1,0 +1,153 @@
+{
+ "Weaknesses": [
+  {
+   "ID": "79",
+   "Name": "Improper Neutralization of Input During Web Page Generation",
+   "Abstraction": "Base",
+   "Structure": "Simple",
+   "Status": "Stable",
+   "Description": "The product does not neutralize or incorrectly neutralizes user-controllable input before it is placed in output that is used as a web page that is served to other users. (Roles: Common-Name, Attack-Focused, Acronym, Attack-Focused, Acronym, Legacy)",
+   "ExtendedDescription": "\n\nThere are many variants of cross-site scripting, characterized by a variety of terms or involving different attack topologies. However, they all indicate the same fundamental weakness: improper neutralization of dangerous input between the adversary and a victim.\n\n\nThe attack methods for XSS can vary depending on the type of XSS and the attacker's goal.\n\n\n\t\t **Reflected XSS exploits (Type 1)**  occur when an attacker causes a victim to supply dangerous content to a vulnerable web application, which is then reflected back to the victim and executed by the web browser. The most common mechanism for delivering malicious content is to include it as a parameter in a URL that is posted publicly or e-mailed directly to the victim. URLs constructed in this manner constitute the core of many phishing schemes, whereby an attacker convinces a victim to visit a URL that refers to a vulnerable site. After the site reflects the attacker's content back to the victim, the content is executed by the victim's browser.\n\n\t\nIn a \n\nStored XSS exploit (Type 2)\n\n, the optimal place to inject malicious content is in an area that is displayed to either many users or particularly interesting users. Interesting users typically have elevated privileges in the application or interact with sensitive data that is valuable to the attacker. If one of these users executes malicious content, the attacker may be able to perform privileged operations on behalf of the user or gain access to sensitive data belonging to the user. For example, the attacker might inject XSS into a log message, which might not be handled properly when an administrator views the logs.\n\n\n\t\nDOM-based XSS (Type 0)\n\n generally involves server-controlled, trusted script that is sent to the client, such as JavaScript that performs sanity checks on a form before the user submits it. If the server-supplied script processes user-supplied data and then injects it back into the web page (such as with dynamic HTML), then DOM-based XSS is possible.\n",
+   "RelatedWeaknesses": [
+    {
+     "Nature": "ChildOf",
+     "CweID": "74",
+     "ViewID": "1000",
+     "Ordinal": "Primary"
+    },
+    {
+     "Nature": "ChildOf",
+     "CweID": "74",
+     "ViewID": "1003",
+     "Ordinal": "Primary"
+    },
+    {
+     "Nature": "CanPrecede",
+     "CweID": "494",
+     "ViewID": "1000"
+    },
+    {
+     "Nature": "PeerOf",
+     "CweID": "352",
+     "ViewID": "1000"
+    },
+    {
+     "Nature": "CanFollow",
+     "CweID": "113",
+     "ViewID": "1000"
+    },
+    {
+     "Nature": "CanFollow",
+     "CweID": "184",
+     "ViewID": "1000"
+    }
+   ],
+   "ApplicablePlatforms": [
+    {
+     "Type": "Language",
+     "Class": "Not Language-Specific",
+     "Prevalence": "Undetermined"
+    },
+    {
+     "Type": "Language",
+     "Name": "Go",
+     "Prevalence": "Undetermined"
+    },
+    {
+     "Type": "Technology",
+     "Name": "AI/ML",
+     "Prevalence": "Undetermined"
+    },
+    {
+     "Type": "Technology",
+     "Class": "Web Based",
+     "Prevalence": "Often"
+    },
+    {
+     "Type": "Technology",
+     "Name": "Web Server",
+     "Prevalence": "Undetermined"
+    }
+   ],
+   "CommonConsequences": [
+    {
+     "Scope": [
+      "Access Control",
+      "Confidentiality"
+     ],
+     "Impact": [
+      "Bypass Protection Mechanism",
+      "Read Application Data"
+     ],
+     "Note": "The most common attack performed with cross-site scripting involves the disclosure of private information stored in user cookies, such as session information. Typically, a malicious user will craft a client-side script, which -- when parsed by a web browser -- performs some activity on behalf of the victim to an attacker-controlled system (such as sending all site cookies to a given E-mail address). This could be especially dangerous to the site if the victim has administrator privileges to manage that site. This script will be loaded and run by each user visiting the web site. Since the site requesting to run the script has access to the cookies in question, the malicious script does also."
+    },
+    {
+     "Scope": [
+      "Integrity",
+      "Confidentiality",
+      "Availability"
+     ],
+     "Impact": [
+      "Execute Unauthorized Code or Commands"
+     ],
+     "Note": "In some circumstances it may be possible to run arbitrary code on a victim's computer when cross-site scripting is combined with other flaws, for example, \"drive-by hacking.\""
+    },
+    {
+     "Scope": [
+      "Confidentiality",
+      "Integrity",
+      "Availability",
+      "Access Control"
+     ],
+     "Impact": [
+      "Execute Unauthorized Code or Commands",
+      "Bypass Protection Mechanism",
+      "Read Application Data"
+     ],
+     "Note": "The consequence of an XSS attack is the same regardless of whether it is stored or reflected. The difference is in how the payload arrives at the server. XSS can cause a variety of problems for the end user that range in severity from an annoyance to complete account compromise. Some cross-site scripting vulnerabilities can be exploited to manipulate or steal cookies, create requests that can be mistaken for those of a valid user, compromise confidential information, or execute malicious code on the end user systems for a variety of nefarious purposes. Other damaging attacks include the disclosure of end user files, installation of Trojan horse programs, redirecting the user to some other page or site, running \"Active X\" controls (under Microsoft Internet Explorer) from sites that a user perceives as trustworthy, and modifying presentation of content."
+    }
+   ],
+   "DetectionMethods": [
+    {
+     "Method": "Automated Static Analysis",
+     "Description": "Use automated static analysis tools that target this type of weakness. Many modern techniques use data flow analysis to minimize the number of false positives. This is not a perfect solution, since 100% accuracy and coverage are not feasible, especially when multiple components are involved.",
+     "Effectiveness": "Moderate"
+    },
+    {
+     "Method": "Black Box",
+     "Description": "Use the XSS Cheat Sheet [REF-714] or automated test-generation tools to help launch a wide variety of attacks against your web application. The Cheat Sheet contains many subtle XSS variations that are specifically targeted against weak XSS defenses.",
+     "Effectiveness": "Moderate",
+     "EffectivenessNotes": "With Stored XSS, the indirection caused by the data store can make it more difficult to find the problem. The tester must first inject the XSS string into the data store, then find the appropriate application functionality in which the XSS string is sent to other users of the application. These are two distinct steps in which the activation of the XSS can take place minutes, hours, or days after the XSS was originally injected into the data store."
+    }
+   ],
+   "PotentialMitigations": [
+    {
+     "MitigationID": "MIT-4",
+     "Phase": [
+      "Architecture and Design"
+     ],
+     "Strategy": "Libraries or Frameworks",
+     "Description": "\n\nUse a vetted library or framework that does not allow this weakness to occur or provides constructs that make this weakness easier to avoid [REF-1482].\n\n\nExamples of libraries and frameworks that make it easier to generate properly encoded output include Microsoft's Anti-XSS library, the OWASP ESAPI Encoding module, and Apache Wicket.\n"
+    },
+    {
+     "Phase": [
+      "Implementation",
+      "Architecture and Design"
+     ],
+     "Description": "\n\nUnderstand the context in which your data will be used and the encoding that will be expected. This is especially important when transmitting data between different components, or when generating outputs that can contain multiple encodings at the same time, such as web pages or multi-part mail messages. Study all expected communication protocols and data representations to determine the required encoding strategies.\n\n\nFor any data that will be output to another web page, especially any data that was received from external inputs, use the appropriate encoding on all non-alphanumeric characters.\n\n\nParts of the same output document may require different encodings, which will vary depending on whether the output is in the:\n\n\n  - HTML body\n\n  - Element attributes (such as src=\"XYZ\")\n\n  - URIs\n\n  - JavaScript sections\n\n  - Cascading Style Sheets and style property\n\netc. Note that HTML Entity Encoding is only appropriate for the HTML body.\n\nConsult the XSS Prevention Cheat Sheet [REF-724] for more details on the types of encoding and escaping that are needed.\n"
+    },
+    {
+     "MitigationID": "MIT-6",
+     "Phase": [
+      "Architecture and Design",
+      "Implementation"
+     ],
+     "Strategy": "Attack Surface Reduction",
+     "Description": "Understand all the potential areas where untrusted inputs can enter your software: parameters or arguments, cookies, anything read from the network, environment variables, reverse DNS lookups, query results, request headers, URL components, e-mail, files, filenames, databases, and any external systems that provide data to the application. Remember that such inputs may be obtained indirectly through API calls.",
+     "Effectiveness": "Limited",
+     "EffectivenessNotes": "This technique has limited effectiveness, but can be helpful when it is possible to store client state and sensitive information on the server side instead of in cookies, headers, hidden form fields, etc."
+    }
+   ]
+  }
+ ]
+}
