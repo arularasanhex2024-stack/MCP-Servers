@@ -1,7 +1,9 @@
 import { nvdGet } from "../nvd/index.js";
 import { epssScore } from "../epss/index.js";
 import { kevCheck } from "../kev/index.js";
-import type { ToolContext, KEVEntry } from "../types/index.js";
+import { nucleiCheck } from "../nuclei/index.js";
+import { msfCheck } from "../metasploit/index.js";
+import type { ToolContext, KEVEntry, MSFModule } from "../types/index.js";
 
 export interface PrioritizedCVE {
   cveId: string;
@@ -14,14 +16,19 @@ export interface PrioritizedCVE {
 }
 
 export async function prioritizeCVEs(
-  cves: string[],
+  rawCves: string[],
   ctx: ToolContext,
 ): Promise<PrioritizedCVE[]> {
+  // Normalise once so cache keys and lookups agree (trim + upper-case)
+  const cves = rawCves.map((c) => c.trim().toUpperCase());
+
   // Fetch EPSS scores in bulk (comma-separated)
-  const [epssResult, kevCatalog] = await Promise.allSettled([
+  const [epssResult, kevCatalog, msfResult] = await Promise.allSettled([
     epssScore(cves.join(",")),
     ctx.kevCache(),
+    ctx.msfCache(),
   ]);
+  const msfModules: MSFModule[] = msfResult.status === "fulfilled" ? msfResult.value : [];
 
   const epssMap = new Map<string, { score: number; percentile: number }>();
   if (epssResult.status === "fulfilled") {
@@ -41,7 +48,7 @@ export async function prioritizeCVEs(
   }
 
   // Fetch NVD data for each CVE (sequential to respect rate limits)
-  const results: PrioritizedCVE[] = [];
+  const scored: { item: PrioritizedCVE; raw: number }[] = [];
   for (const cveId of cves) {
     const upper = cveId.toUpperCase();
     let cvssScore: number | null = null;
@@ -60,24 +67,40 @@ export async function prioritizeCVEs(
     const epss = epssMap.get(upper);
     const inKev = kevSet.has(upper);
 
-    // Risk score formula: CVSS * EPSS * KEV multiplier
+    // Weaponization signals, same as cve_enrich
+    let hasExploit = msfCheck(upper, msfModules).hasModule;
+    if (!hasExploit) {
+      try {
+        hasExploit = (await nucleiCheck(upper, ctx.config.githubToken)).hasTemplate;
+      } catch {
+        // Nuclei lookup failed, treat as no template
+      }
+    }
+
+    // Risk score formula (same as cve_enrich): CVSS * EPSS * KEV multiplier * exploit multiplier
     const cvssVal = cvssScore ?? 0;
     const epssVal = epss?.score ?? 0;
     const kevMultiplier = inKev ? 2 : 1;
-    const riskScore = Math.round(cvssVal * epssVal * kevMultiplier * 100) / 100;
+    const exploitMultiplier = hasExploit ? 1.5 : 1;
+    const raw = cvssVal * epssVal * kevMultiplier * exploitMultiplier;
+    // Show 4 decimals, but sort on the unrounded value so small scores still order correctly
+    const riskScore = Math.round(raw * 10000) / 10000;
 
-    results.push({
-      cveId: upper,
-      cvssScore,
-      cvssSeverity,
-      epssScore: epss?.score ?? null,
-      epssPercentile: epss?.percentile ?? null,
-      inKev,
-      riskScore,
+    scored.push({
+      raw,
+      item: {
+        cveId: upper,
+        cvssScore,
+        cvssSeverity,
+        epssScore: epss?.score ?? null,
+        epssPercentile: epss?.percentile ?? null,
+        inKev,
+        riskScore,
+      },
     });
   }
 
-  // Sort by risk score descending
-  results.sort((a, b) => b.riskScore - a.riskScore);
-  return results;
+  // Sort by unrounded risk score, descending
+  scored.sort((a, b) => b.raw - a.raw);
+  return scored.map((s) => s.item);
 }

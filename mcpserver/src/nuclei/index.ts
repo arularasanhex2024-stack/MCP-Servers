@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -11,25 +12,24 @@ export interface NucleiResult {
   tags: string[];
 }
 
-export async function nucleiCheck(cveId: string, githubToken?: string): Promise<NucleiResult> {
-  const cached = nucleiCache.get(cveId);
+export async function nucleiCheck(rawCveId: string, githubToken?: string): Promise<NucleiResult> {
+  const id = rawCveId.trim().toUpperCase();
+  const cached = nucleiCache.get(id);
   if (cached !== undefined) return cached ?? { hasTemplate: false, templateUrl: null, severity: null, tags: [] };
 
-  // Extract year from CVE-YYYY-NNNNN
-  const match = cveId.match(/CVE-(\d{4})-(\d+)/i);
+  // Extract year from CVE-YYYY-NNNNN (anchored, so nothing else can reach the URL path)
+  const match = id.match(/^CVE-(\d{4})-(\d{4,})$/);
   if (!match) {
-    const result: NucleiResult = { hasTemplate: false, templateUrl: null, severity: null, tags: [] };
-    nucleiCache.set(cveId, result);
-    return result;
+    return { hasTemplate: false, templateUrl: null, severity: null, tags: [] };
   }
 
   const year = match[1];
-  const id = cveId.toUpperCase();
+  const cveId = id;
 
   // Try direct raw file access first (faster, no auth needed)
   await nucleiLimiter.acquire();
   const rawUrl = `https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/cves/${year}/${id}.yaml`;
-  const rawRes = await fetch(rawUrl, { method: "HEAD" });
+  const rawRes = await safeFetch(rawUrl, { method: "HEAD" });
 
   if (rawRes.ok) {
     // Template exists, try to get some metadata via search
@@ -38,7 +38,7 @@ export async function nucleiCheck(cveId: string, githubToken?: string): Promise<
 
     try {
       // Fetch the actual file to extract severity and tags
-      const contentRes = await fetch(rawUrl);
+      const contentRes = await safeFetch(rawUrl);
       if (contentRes.ok) {
         const content = await contentRes.text();
         const sevMatch = content.match(/severity:\s*(\w+)/);

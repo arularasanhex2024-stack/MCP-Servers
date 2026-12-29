@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import type { MSFModule } from "../types/index.js";
 
 const MSF_METADATA_URL =
@@ -15,7 +16,7 @@ export interface MSFCheckResult {
 }
 
 export async function loadMSFModules(): Promise<MSFModule[]> {
-  const res = await fetch(MSF_METADATA_URL);
+  const res = await safeFetch(MSF_METADATA_URL, {}, 90_000); // large file
   if (!res.ok) throw new Error(`Failed to fetch MSF metadata: ${res.status}`);
   const data: Record<string, any> = await res.json();
 

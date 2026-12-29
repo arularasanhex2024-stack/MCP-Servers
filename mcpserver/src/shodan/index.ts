@@ -1,3 +1,5 @@
+import { safeFetch } from "../utils/http.js";
+import { normalizeCveId, normalizeIp } from "../utils/validate.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -36,13 +38,14 @@ export interface ShodanIPResult {
   tags: string[];
 }
 
-export async function shodanCVE(cveId: string): Promise<ShodanCVEResult | null> {
+export async function shodanCVE(rawCveId: string): Promise<ShodanCVEResult | null> {
+  const cveId = normalizeCveId(rawCveId);
   const cacheKey = `cvedb:${cveId}`;
   const cached = cvedbCache.get(cacheKey);
   if (cached) return cached;
 
   await shodanLimiter.acquire();
-  const res = await fetch(`${CVEDB_BASE}/cve/${cveId}`);
+  const res = await safeFetch(`${CVEDB_BASE}/cve/${encodeURIComponent(cveId)}`);
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`Shodan CVEDB error: ${res.status}`);
@@ -67,7 +70,7 @@ export async function shodanProduct(
   if (cached) return cached;
 
   await shodanLimiter.acquire();
-  const res = await fetch(`${CVEDB_BASE}/cves?${params}`);
+  const res = await safeFetch(`${CVEDB_BASE}/cves?${params}`);
   if (!res.ok) throw new Error(`Shodan CVEDB error: ${res.status}`);
   const data = await res.json();
   const result = { cves: data.cves ?? [], total: data.total ?? 0 };
@@ -75,12 +78,13 @@ export async function shodanProduct(
   return result;
 }
 
-export async function shodanIpVulns(ip: string): Promise<ShodanIPResult | null> {
+export async function shodanIpVulns(rawIp: string): Promise<ShodanIPResult | null> {
+  const ip = normalizeIp(rawIp);
   const cached = internetdbCache.get(ip);
   if (cached) return cached;
 
   await shodanLimiter.acquire();
-  const res = await fetch(`${INTERNETDB_BASE}/${ip}`);
+  const res = await safeFetch(`${INTERNETDB_BASE}/${encodeURIComponent(ip)}`);
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`Shodan InternetDB error: ${res.status}`);

@@ -18,7 +18,7 @@ export async function getTrendingCVEs(
   args: { limit?: number; minEpss?: number },
   ctx: ToolContext,
 ): Promise<TrendingCVE[]> {
-  const limit = args.limit ?? 15;
+  const limit = Math.min(Math.max(args.limit ?? 15, 1), 50); // NVD lookups are rate limited, so cap the list
   const minEpss = args.minEpss ?? 0.3;
 
   // Get top EPSS scores

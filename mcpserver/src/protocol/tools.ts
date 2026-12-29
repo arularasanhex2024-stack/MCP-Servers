@@ -343,7 +343,8 @@ const osvBatchTool: ToolDef = {
           ecosystem: z.string().describe("Package ecosystem"),
         }),
       )
-      .describe("Array of package queries"),
+      .max(1000)
+      .describe("Array of package queries (max 1000)"),
   },
   execute: async (args) => {
     const queries = args.queries as { package: string; version: string; ecosystem: string }[];
@@ -397,7 +398,8 @@ const cvePrioritizeTool: ToolDef = {
   schema: {
     cves: z
       .array(z.string())
-      .describe("List of CVE IDs to prioritize (e.g., ['CVE-2024-3400', 'CVE-2021-44228'])"),
+      .max(50)
+      .describe("List of CVE IDs to prioritize, max 50 (e.g., ['CVE-2024-3400', 'CVE-2021-44228'])"),
   },
   execute: async (args, ctx) => {
     const cves = args.cves as string[];
@@ -645,7 +647,7 @@ const shodanIpVulnsTool: ToolDef = {
   description:
     "Get known vulnerabilities for an IP address via Shodan InternetDB. Returns open ports, hostnames, CPEs, CVE IDs, and tags. No API key required.",
   schema: {
-    ip: z.string().describe("IP address (e.g., '8.8.8.8')"),
+    ip: z.string().ip().describe("IP address (e.g., '8.8.8.8')"),
   },
   execute: async (args) => {
     const result = await shodanIpVulns(args.ip as string);

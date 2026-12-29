@@ -1,10 +1,11 @@
+import { safeFetch } from "../utils/http.js";
 import type { KEVCatalog, KEVEntry } from "../types/index.js";
 
 const KEV_URL =
   "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
 
 export async function loadKEVCatalog(): Promise<KEVEntry[]> {
-  const res = await fetch(KEV_URL);
+  const res = await safeFetch(KEV_URL);
   if (!res.ok) throw new Error(`KEV catalog fetch failed: ${res.status}`);
   const data: KEVCatalog = await res.json();
   return data.vulnerabilities;

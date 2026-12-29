@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -93,15 +94,17 @@ export function cweListAll(): CWEEntry[] {
 // --- API-backed functions (MITRE CWE REST API) ---
 
 export async function cweGet(id: string): Promise<CWEDetailed | null> {
-  const normalized = id.toUpperCase().startsWith("CWE-") ? id.toUpperCase() : `CWE-${id}`;
+  const normalized = id.trim().toUpperCase().startsWith("CWE-") ? id.trim().toUpperCase() : `CWE-${id.trim()}`;
   const numericId = normalized.replace("CWE-", "");
+  // Only digits may reach the request path
+  if (!/^\d{1,5}$/.test(numericId)) throw new Error(`Invalid CWE ID: ${JSON.stringify(id)} (expected CWE-NNN)`);
 
   const cached = cweCache.get(`detail:${numericId}`);
   if (cached !== undefined) return cached;
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/${numericId}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/${numericId}`);
     if (!res.ok) {
       if (res.status === 404) {
         // Fall back to static
@@ -141,8 +144,10 @@ export async function cweHierarchy(id: string): Promise<{
   parents: CWEEntry[];
   children: CWEEntry[];
 } | null> {
-  const normalized = id.toUpperCase().startsWith("CWE-") ? id.toUpperCase() : `CWE-${id}`;
+  const normalized = id.trim().toUpperCase().startsWith("CWE-") ? id.trim().toUpperCase() : `CWE-${id.trim()}`;
   const numericId = normalized.replace("CWE-", "");
+  // Only digits may reach the request path
+  if (!/^\d{1,5}$/.test(numericId)) throw new Error(`Invalid CWE ID: ${JSON.stringify(id)} (expected CWE-NNN)`);
 
   const cacheKey = `hierarchy:${numericId}`;
   const cached = cweCache.get(cacheKey);
@@ -150,7 +155,7 @@ export async function cweHierarchy(id: string): Promise<{
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/${numericId}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/${numericId}`);
     if (!res.ok) return null;
 
     const data = await res.json();
@@ -197,12 +202,12 @@ export async function cweTop25(year?: number): Promise<CWEEntry[]> {
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear}`);
     if (!res.ok) {
       // Try previous year
       if (!year) {
         await cweLimiter.acquire();
-        const res2 = await fetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear - 1}`);
+        const res2 = await safeFetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear - 1}`);
         if (res2.ok) {
           const data = await res2.json();
           const entries = parseTop25(data);
