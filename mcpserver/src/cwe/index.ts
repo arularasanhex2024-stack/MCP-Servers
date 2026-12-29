@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -101,7 +102,7 @@ export async function cweGet(id: string): Promise<CWEDetailed | null> {
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/${numericId}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/${numericId}`);
     if (!res.ok) {
       if (res.status === 404) {
         // Fall back to static
@@ -150,7 +151,7 @@ export async function cweHierarchy(id: string): Promise<{
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/${numericId}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/${numericId}`);
     if (!res.ok) return null;
 
     const data = await res.json();
@@ -197,12 +198,12 @@ export async function cweTop25(year?: number): Promise<CWEEntry[]> {
 
   try {
     await cweLimiter.acquire();
-    const res = await fetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear}`);
+    const res = await safeFetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear}`);
     if (!res.ok) {
       // Try previous year
       if (!year) {
         await cweLimiter.acquire();
-        const res2 = await fetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear - 1}`);
+        const res2 = await safeFetch(`${CWE_API_BASE}/cwe/top25?year=${targetYear - 1}`);
         if (res2.ok) {
           const data = await res2.json();
           const entries = parseTop25(data);

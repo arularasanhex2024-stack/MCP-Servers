@@ -1,12 +1,14 @@
+import { safeFetch } from "../utils/http.js";
 import type { NVDCVEResponse, NVDVulnerability } from "../types/index.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
+import { normalizeCveId } from "../utils/validate.js";
 
 const NVD_BASE = "https://services.nvd.nist.gov/rest/json/cves/2.0";
 
-// Shared rate limiter: 6s between requests (safe for both keyed and unkeyed)
+// Shared rate limiter: NVD allows ~5 req/30s without a key and ~50 req/30s with one
 // Exported so cpe.ts uses the same instance — prevents NVD 429s
-export const nvdLimiter = new RateLimiter(6000);
+export const nvdLimiter = new RateLimiter(process.env.NVD_API_KEY ? 700 : 6000);
 
 // Cache CVE lookups for 10 minutes
 const cveCache = new TTLCache<SimpleCVE>(10 * 60 * 1000);
@@ -26,13 +28,14 @@ export interface SimpleCVE {
   references: { url: string; tags?: string[] }[];
 }
 
-function simplify(v: NVDVulnerability): SimpleCVE {
+export function simplify(v: NVDVulnerability): SimpleCVE {
   const cve = v.cve;
 
   const enDesc = cve.descriptions.find(d => d.lang === "en");
   const description = enDesc?.value ?? cve.descriptions[0]?.value ?? "";
 
-  const v3 = cve.metrics.cvssMetricV31?.[0];
+  // Prefer v3.1, then fall back to v3.0 and v4.0 so older/newer CVEs are not left without a score
+  const v3 = cve.metrics.cvssMetricV31?.[0] ?? cve.metrics.cvssMetricV30?.[0] ?? cve.metrics.cvssMetricV40?.[0];
   const v2 = cve.metrics.cvssMetricV2?.[0];
 
   const cweIds: string[] = [];
@@ -91,8 +94,17 @@ export async function nvdSearch(
   if (args.keyword) params.set("keywordSearch", args.keyword);
   if (args.severity) params.set("cvssV3Severity", args.severity.toUpperCase());
   if (args.cweId) params.set("cweId", args.cweId);
-  if (args.startDate) params.set("lastModStartDate", new Date(args.startDate).toISOString());
-  if (args.endDate) params.set("lastModEndDate", new Date(args.endDate).toISOString());
+  if (args.startDate || args.endDate) {
+    // NVD needs both ends of the range, and rejects ranges longer than 120 days
+    if (!args.startDate || !args.endDate) throw new Error("startDate and endDate must be provided together");
+    const start = new Date(args.startDate);
+    const end = new Date(args.endDate);
+    if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new Error("startDate/endDate must be valid ISO dates");
+    if (end < start) throw new Error("endDate must not be before startDate");
+    if (end.getTime() - start.getTime() > 120 * 24 * 60 * 60 * 1000) throw new Error("Date range must be 120 days or less");
+    params.set("lastModStartDate", start.toISOString());
+    params.set("lastModEndDate", end.toISOString());
+  }
 
   params.set("resultsPerPage", String(Math.min(args.limit ?? 20, 100)));
 
@@ -100,7 +112,7 @@ export async function nvdSearch(
   if (apiKey) headers["apiKey"] = apiKey;
 
   await nvdLimiter.acquire();
-  const res = await fetch(`${NVD_BASE}?${params}`, { headers });
+  const res = await safeFetch(`${NVD_BASE}?${params}`, { headers });
   if (!res.ok) throw new Error(`NVD API error: ${res.status} ${res.statusText}`);
   const data: NVDCVEResponse = await res.json();
 
@@ -112,9 +124,10 @@ export async function nvdSearch(
 }
 
 export async function nvdGet(
-  cveId: string,
+  rawCveId: string,
   apiKey?: string,
 ): Promise<SimpleCVE | null> {
+  const cveId = normalizeCveId(rawCveId);
   // Check cache first
   const cached = cveCache.get(cveId);
   if (cached) return cached;
@@ -124,7 +137,7 @@ export async function nvdGet(
   if (apiKey) headers["apiKey"] = apiKey;
 
   await nvdLimiter.acquire();
-  const res = await fetch(`${NVD_BASE}?${params}`, { headers });
+  const res = await safeFetch(`${NVD_BASE}?${params}`, { headers });
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`NVD API error: ${res.status}`);
@@ -145,7 +158,7 @@ export async function nvdRecent(
   },
   apiKey?: string,
 ): Promise<{ total: number; cves: SimpleCVE[] }> {
-  const days = args.days ?? 7;
+  const days = Math.min(Math.max(args.days ?? 7, 1), 120);
   const end = new Date();
   const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
 

@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -34,7 +35,7 @@ export async function attackerkbAssess(cveId: string, apiKey?: string): Promise<
   if (apiKey) headers["Authorization"] = `basic ${apiKey}`;
 
   await akbLimiter.acquire();
-  const res = await fetch(`${AKB_BASE}/topics?name=${encodeURIComponent(cveId)}`, { headers });
+  const res = await safeFetch(`${AKB_BASE}/topics?name=${encodeURIComponent(cveId)}`, { headers });
   if (!res.ok) {
     if (res.status === 404) {
       akbCache.set(cveId, null);
@@ -56,7 +57,7 @@ export async function attackerkbAssess(cveId: string, apiKey?: string): Promise<
   let assessments: AttackerKBAssessment[] = [];
   try {
     await akbLimiter.acquire();
-    const assessRes = await fetch(`${AKB_BASE}/assessments?topicId=${topic.id}`, { headers });
+    const assessRes = await safeFetch(`${AKB_BASE}/assessments?topicId=${topic.id}`, { headers });
     if (assessRes.ok) {
       const assessData = await assessRes.json();
       assessments = (assessData.data ?? []).map((a: any) => ({

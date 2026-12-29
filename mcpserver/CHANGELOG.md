@@ -6,7 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Security
+- CVE, GHSA and IP inputs are validated and URL-encoded before they are put in a request path. Previously `ghsa_get` could be made to send `GITHUB_TOKEN` to other GitHub API endpoints, and the Shodan, CIRCL and Nuclei lookups accepted path traversal input
+
+### Fixed
+- CVEs that only have a CVSS v3.0 or v4.0 score no longer show a null score (NVD parsing is shared between `nvd/index.ts` and `nvd/cpe.ts`)
+- `cve_prioritize` sorts on the unrounded risk score and applies the same exploit multiplier as `cve_enrich`
+- `ghsa_search` rejects free-text keywords instead of returning unfiltered results, and matches `ghsa-`/`cve-` in any case
+- `nvd_search` validates dates, requires both ends of the range and caps it at 120 days; `nvd_recent` caps `days` at 120
+- `osv_batch` splits large inputs into chunks of 1000 and follows `next_page_token`
+- CVE IDs are trimmed and upper-cased before cache lookups, so different spellings share one cache entry
+
+### Changed
+- All outbound requests have a timeout (15s, 90s for the Metasploit download) and retry once on a network error
+- NVD requests wait 0.7s instead of 6s when `NVD_API_KEY` is set
+- `cve_prioritize` accepts at most 50 CVEs and `cve_trending` returns at most 50
+- `shodan_ip_vulns` requires a valid IP address
+
 ### Added
+- Offline tests for the ID validators and NVD date checks (33 tests in total)
 - Test suite (`bun test`, 15 tests) for the CVSS parser, TTL cache and rate limiter, in `test/`
 - `bun.lock` committed so installs are pinned and reproducible
 - CI now installs with `--frozen-lockfile`, builds, and runs the tests

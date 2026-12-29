@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -31,7 +32,7 @@ export async function vulncheckKEV(cve: string, apiKey?: string): Promise<VulnCh
   if (cached) return cached;
 
   await vcLimiter.acquire();
-  const res = await fetch(`${VC_BASE}/index/vulncheck-kev?cve=${encodeURIComponent(cve)}`, {
+  const res = await safeFetch(`${VC_BASE}/index/vulncheck-kev?cve=${encodeURIComponent(cve)}`, {
     headers: vcHeaders(apiKey),
   });
   if (!res.ok) throw new Error(`VulnCheck API error: ${res.status}`);
@@ -49,7 +50,7 @@ export async function vulncheckCPE(cpe: string, apiKey?: string): Promise<any[]>
   if (cached) return cached;
 
   await vcLimiter.acquire();
-  const res = await fetch(`${VC_BASE}/cpe?cpe=${encodeURIComponent(cpe)}`, {
+  const res = await safeFetch(`${VC_BASE}/cpe?cpe=${encodeURIComponent(cpe)}`, {
     headers: vcHeaders(apiKey),
   });
   if (!res.ok) throw new Error(`VulnCheck API error: ${res.status}`);
@@ -67,7 +68,7 @@ export async function vulncheckPURL(purl: string, apiKey?: string): Promise<any[
   if (cached) return cached;
 
   await vcLimiter.acquire();
-  const res = await fetch(`${VC_BASE}/purl?purl=${encodeURIComponent(purl)}`, {
+  const res = await safeFetch(`${VC_BASE}/purl?purl=${encodeURIComponent(purl)}`, {
     headers: vcHeaders(apiKey),
   });
   if (!res.ok) throw new Error(`VulnCheck API error: ${res.status}`);

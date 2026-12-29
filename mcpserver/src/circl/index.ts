@@ -1,3 +1,5 @@
+import { safeFetch } from "../utils/http.js";
+import { normalizeCveId } from "../utils/validate.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -29,12 +31,13 @@ export interface CIRCLResult {
   modified: string | null;
 }
 
-export async function circlCVE(cveId: string): Promise<CIRCLResult | null> {
+export async function circlCVE(rawCveId: string): Promise<CIRCLResult | null> {
+  const cveId = normalizeCveId(rawCveId);
   const cached = circlCache.get(cveId);
   if (cached !== undefined) return cached;
 
   await circlLimiter.acquire();
-  const res = await fetch(`${CIRCL_BASE}/cve/${cveId}`);
+  const res = await safeFetch(`${CIRCL_BASE}/cve/${encodeURIComponent(cveId)}`);
   if (!res.ok) {
     if (res.status === 404) {
       circlCache.set(cveId, null);

@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { nvdLimiter } from "../nvd/index.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -33,7 +34,7 @@ export async function cpeSearch(
   if (apiKey) headers["apiKey"] = apiKey;
 
   await nvdLimiter.acquire();
-  const res = await fetch(`${NVD_CPE_BASE}?${params}`, { headers });
+  const res = await safeFetch(`${NVD_CPE_BASE}?${params}`, { headers });
   if (!res.ok) throw new Error(`NVD CPE API error: ${res.status}`);
   const data = await res.json();
 
@@ -69,7 +70,7 @@ export async function cpeMatchByCVE(
   if (apiKey) headers["apiKey"] = apiKey;
 
   await nvdLimiter.acquire();
-  const res = await fetch(`${NVD_CPEMATCH_BASE}?${params}`, { headers });
+  const res = await safeFetch(`${NVD_CPEMATCH_BASE}?${params}`, { headers });
   if (!res.ok) throw new Error(`NVD CPE Match API error: ${res.status}`);
   const data = await res.json();
 

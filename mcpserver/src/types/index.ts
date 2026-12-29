@@ -90,6 +90,8 @@ export interface NVDVulnerability {
     descriptions: { lang: string; value: string }[];
     metrics: {
       cvssMetricV31?: CVSSMetric[];
+      cvssMetricV30?: CVSSMetric[];
+      cvssMetricV40?: CVSSMetric[];
       cvssMetricV2?: CVSSMetricV2[];
     };
     weaknesses?: {
@@ -216,7 +218,7 @@ export interface OSVQueryResponse {
 }
 
 export interface OSVBatchResponse {
-  results: { vulns?: OSVVulnerability[] }[];
+  results: { vulns?: OSVVulnerability[]; next_page_token?: string }[];
 }
 
 // --- Enriched CVE ---

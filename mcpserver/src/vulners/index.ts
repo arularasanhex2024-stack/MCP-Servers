@@ -1,3 +1,4 @@
+import { safeFetch } from "../utils/http.js";
 import { RateLimiter } from "../utils/rate-limiter.js";
 import { TTLCache } from "../utils/cache.js";
 
@@ -24,7 +25,7 @@ export async function vulnersLookup(cveId: string, apiKey?: string): Promise<Vul
 
   await vulnersLimiter.acquire();
   const url = `${VULNERS_BASE}/search/id/?id=${encodeURIComponent(cveId)}${apiKey ? `&apiKey=${apiKey}` : ""}`;
-  const res = await fetch(url);
+  const res = await safeFetch(url);
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error(`Vulners API error: ${res.status}`);
@@ -64,7 +65,7 @@ export async function vulnersSearch(
   if (opts?.type) body.type = opts.type;
   if (apiKey) body.apiKey = apiKey;
 
-  const res = await fetch(`${VULNERS_BASE}/search/lucene/`, {
+  const res = await safeFetch(`${VULNERS_BASE}/search/lucene/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
