@@ -159,4 +159,4 @@ tests/            pytest, mocked HTTP, fixtures/ with saved real responses
 
 ## Licence
 
-MIT. The original TypeScript implementation is Copyright (c) 2025 Orhan Yildirim; changes are Copyright (c) 2026 arularasanhex2024-stack. See `LICENSE`.
+MIT. Copyright (c) 2026 arularasanhex2024-stack. See `LICENSE`.
