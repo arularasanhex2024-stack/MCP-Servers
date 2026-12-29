@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ## [Unreleased]
 
 ### Security
+- `cwe_get` and `cwe_hierarchy` accept only numeric CWE IDs before building the request path, and `osv_batch` accepts at most 1000 queries per call
 - CVE, GHSA and IP inputs are validated and URL-encoded before they are put in a request path. Previously `ghsa_get` could be made to send `GITHUB_TOKEN` to other GitHub API endpoints, and the Shodan, CIRCL and Nuclei lookups accepted path traversal input
 
 ### Fixed

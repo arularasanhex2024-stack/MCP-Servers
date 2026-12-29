@@ -94,8 +94,10 @@ export function cweListAll(): CWEEntry[] {
 // --- API-backed functions (MITRE CWE REST API) ---
 
 export async function cweGet(id: string): Promise<CWEDetailed | null> {
-  const normalized = id.toUpperCase().startsWith("CWE-") ? id.toUpperCase() : `CWE-${id}`;
+  const normalized = id.trim().toUpperCase().startsWith("CWE-") ? id.trim().toUpperCase() : `CWE-${id.trim()}`;
   const numericId = normalized.replace("CWE-", "");
+  // Only digits may reach the request path
+  if (!/^\d{1,5}$/.test(numericId)) throw new Error(`Invalid CWE ID: ${JSON.stringify(id)} (expected CWE-NNN)`);
 
   const cached = cweCache.get(`detail:${numericId}`);
   if (cached !== undefined) return cached;
@@ -142,8 +144,10 @@ export async function cweHierarchy(id: string): Promise<{
   parents: CWEEntry[];
   children: CWEEntry[];
 } | null> {
-  const normalized = id.toUpperCase().startsWith("CWE-") ? id.toUpperCase() : `CWE-${id}`;
+  const normalized = id.trim().toUpperCase().startsWith("CWE-") ? id.trim().toUpperCase() : `CWE-${id.trim()}`;
   const numericId = normalized.replace("CWE-", "");
+  // Only digits may reach the request path
+  if (!/^\d{1,5}$/.test(numericId)) throw new Error(`Invalid CWE ID: ${JSON.stringify(id)} (expected CWE-NNN)`);
 
   const cacheKey = `hierarchy:${numericId}`;
   const cached = cweCache.get(cacheKey);

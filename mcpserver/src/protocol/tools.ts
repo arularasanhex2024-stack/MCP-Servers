@@ -343,7 +343,8 @@ const osvBatchTool: ToolDef = {
           ecosystem: z.string().describe("Package ecosystem"),
         }),
       )
-      .describe("Array of package queries"),
+      .max(1000)
+      .describe("Array of package queries (max 1000)"),
   },
   execute: async (args) => {
     const queries = args.queries as { package: string; version: string; ecosystem: string }[];

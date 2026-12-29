@@ -4,6 +4,7 @@ import { ghsaGet, ghsaSearch } from "../src/ghsa/index.js";
 import { nvdGet, nvdSearch } from "../src/nvd/index.js";
 import { shodanCVE, shodanIpVulns } from "../src/shodan/index.js";
 import { nucleiCheck } from "../src/nuclei/index.js";
+import { cweGet, cweHierarchy } from "../src/cwe/index.js";
 
 describe("normalizeCveId", () => {
   test("trims and upper-cases", () => {
@@ -58,6 +59,15 @@ describe("inputs are rejected before a request is sent", () => {
     const r = await nucleiCheck("CVE-2021-1/../../../x");
     expect(r.hasTemplate).toBe(false);
   });
+});
+
+describe("CWE ids", () => {
+  for (const bad of ["../cwe/top25", "79/../../x", "CWE-abc", "123456"]) {
+    test(`cweGet and cweHierarchy reject ${JSON.stringify(bad)}`, async () => {
+      await expect(cweGet(bad)).rejects.toThrow(/Invalid CWE ID/);
+      await expect(cweHierarchy(bad)).rejects.toThrow(/Invalid CWE ID/);
+    });
+  }
 });
 
 describe("nvdSearch date checks", () => {
