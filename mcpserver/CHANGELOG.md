@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - CVE IDs are trimmed and upper-cased before cache lookups, so different spellings share one cache entry
 
 ### Changed
+- Tool results use compact JSON, and long lists are cut: lists of strings (CPEs, links, IDs) to 50 and `references` to 25, with the number left out in a `<name>Omitted` field. Lists of result objects are not cut. For Log4Shell this shrinks `nvd_get`, `shodan_cve` and `cve_enrich` results by about 84% in total (estimated from characters, not measured tokens)
 - All outbound requests have a timeout (15s, 90s for the Metasploit download) and retry once on a network error
 - NVD requests wait 0.7s instead of 6s when `NVD_API_KEY` is set
 - `cve_prioritize` accepts at most 50 CVEs and `cve_trending` returns at most 50
