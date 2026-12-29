@@ -6,7 +6,7 @@ A **read-only** [MCP](https://modelcontextprotocol.io) server that gives an LLM 
 - **41 tools**: NVD, CPE, EPSS, CISA KEV, OSV, GitHub advisories, Shodan, CWE, ATT&CK hints, CVSS and more.
 - Nothing is written except the local cache file.
 
-This is a Python rewrite of a TypeScript server that started as a fork of [badchars/cve-mcp](https://github.com/badchars/cve-mcp) (MIT). The tool names are kept; `CHANGELOG.md` lists what changed.
+Built and maintained by [arularasanhex2024-stack](https://github.com/arularasanhex2024-stack) (<arularasanhex2024@gmail.com>). `CHANGELOG.md` lists what changed.
 
 ## What a response looks like
 
