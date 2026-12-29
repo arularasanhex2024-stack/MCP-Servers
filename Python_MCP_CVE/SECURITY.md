@@ -91,4 +91,4 @@ The following are **not** considered cve-mcp security issues:
 
 - **Security reports:** arularasanhex2024@gmail.com
 - **General issues:** [GitHub Issues](https://github.com/arularasanhex2024-stack/MCP-Servers/issues)
-- **Author:** [arularasanhex2024-stack](https://github.com/arularasanhex2024-stack)
+- **Author:** arularasanhex2024@gmail.com
