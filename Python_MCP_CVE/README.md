@@ -65,6 +65,71 @@ All HTTP is mocked with `httpx.MockTransport`, using real responses saved under 
 $env:NVD_API_KEY = "your-key"; pytest tests/test_live.py
 ```
 
+## Run it as a service (Linux server)
+
+For a remote connector, the `CVE-Validator/` folder wraps this server in an HTTP gateway
+(`supergateway`) and a systemd service. Needs Debian 12+ or Ubuntu 24.04+ (Python 3.11+),
+Node.js 18+ and `sudo`.
+
+1. **Get the code and the tools**
+
+   ```bash
+   git clone https://github.com/arularasanhex2024-stack/MCP-Servers.git
+   cd MCP-Servers
+   git checkout Python_MCP        # until it is merged into main
+   cd CVE-Validator
+   bash install-requirements.sh   # git, python3, venv, node, openssl
+   ```
+
+2. **(Optional) set your keys**, then install. `install.sh` builds `Python_MCP_CVE/.venv`,
+   installs the server, writes `/etc/systemd/system/cve-mcp.service`, and starts it on
+   `127.0.0.1:8000`:
+
+   ```bash
+   export NVD_API_KEY=your-nvd-key       # optional, strongly recommended
+   export GITHUB_TOKEN=your-token        # optional
+   bash install.sh ../Python_MCP_CVE
+   ```
+
+   The gateway key is generated and saved to `~/mcp-api-key.txt` (permissions `600`).
+   If your default `python3` is older than 3.11, use
+   `PYTHON=/usr/bin/python3.12 bash install.sh ../Python_MCP_CVE`.
+
+3. **Check that it is running**
+
+   ```bash
+   systemctl is-active cve-mcp
+   journalctl -u cve-mcp -n 50
+   ```
+
+4. **Test it** (a request with the key should return JSON naming `cve-mcp`; the same
+   request without the key should be refused with `401`):
+
+   ```bash
+   curl -s -X POST http://127.0.0.1:8000/mcp \
+     -H "Authorization: Bearer $(cat ~/mcp-api-key.txt)" \
+     -H 'Content-Type: application/json' \
+     -H 'Accept: application/json, text/event-stream' \
+     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"t","version":"0"}}}'
+   ```
+
+5. **Expose it over HTTPS and add it to Claude.** Put port 8000 behind HTTPS (host
+   port-publish, Caddy using `CVE-Validator/Caddyfile.example`, or a Cloudflare Tunnel).
+   In Claude: Settings, Connectors, Add custom connector. URL `https://<your-address>/mcp`,
+   header `Authorization`, value `Bearer <contents of ~/mcp-api-key.txt>`.
+
+Day-to-day commands:
+
+```bash
+sudo systemctl restart cve-mcp      # after changing a key
+sudo systemctl stop cve-mcp         # stop it
+journalctl -u cve-mcp -f            # follow the logs
+```
+
+To update after a `git pull`: `Python_MCP_CVE/.venv/bin/pip install --upgrade ./Python_MCP_CVE`
+from the repo root, then `sudo systemctl restart cve-mcp`. Full details, key rotation and
+security notes are in [`../CVE-Validator/README.md`](../CVE-Validator/README.md).
+
 ## Add it to Claude Desktop or Claude Code
 
 Use the Python from the virtual environment you installed into, and absolute paths.
