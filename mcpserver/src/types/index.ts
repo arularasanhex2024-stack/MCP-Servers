@@ -45,8 +45,34 @@ export function text(msg: string): ToolResult {
   return { content: [{ type: "text", text: msg }] };
 }
 
+// Long lists cost tokens without helping the reader. Lists of strings (CPEs, links, IDs)
+// and "references" lists are cut, and the number left out is added as `<key>Omitted`.
+// Lists of result objects (search hits, advisories) are left alone so `limit` still works.
+export const MAX_STRING_LIST = 50;
+export const MAX_REFERENCES = 25;
+
+export function trimLists(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(trimLists);
+  if (value === null || typeof value !== "object") return value;
+
+  const out: Record<string, unknown> = {};
+  for (const [key, v] of Object.entries(value as Record<string, unknown>)) {
+    if (Array.isArray(v)) {
+      const isStrings = v.length > 0 && v.every((x) => typeof x === "string");
+      const limit = isStrings ? MAX_STRING_LIST : key === "references" ? MAX_REFERENCES : Infinity;
+      if (v.length > limit) {
+        out[key] = v.slice(0, limit).map(trimLists);
+        out[`${key}Omitted`] = v.length - limit;
+        continue;
+      }
+    }
+    out[key] = trimLists(v);
+  }
+  return out;
+}
+
 export function json(data: unknown): ToolResult {
-  return text(JSON.stringify(data, null, 2));
+  return text(JSON.stringify(trimLists(data)));
 }
 
 // --- KEV Types ---
